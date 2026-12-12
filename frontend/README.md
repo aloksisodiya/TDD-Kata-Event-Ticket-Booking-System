@@ -1,16 +1,23 @@
-# React + Vite
+# Evently frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Evently is a responsive event-discovery and ticket-booking UI built with React, Vite, Tailwind CSS, React Router, and Lucide icons. It is a frontend-only preview: the screens use static mock data and do not call the backend or process real accounts, bookings, or payments.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm install
+npm run dev
+```
 
-## React Compiler
+Use `npm run build` for a production build and `npm run lint` to check the source.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Structure
 
-## Expanding the ESLint configuration
+- `src/components/` — shared navigation, cards, buttons, forms, badges, dialogs, and dashboard components
+- `src/pages/` — discovery, event details, login/register, bookings, and admin screens
+- `src/api/` — mock data access functions; replace these with backend requests when integrating
+- `src/db/` — static event, booking, category, and dashboard data
+- `src/utils/` — shared display formatting helpers
+- `src/App.jsx` — client-side route setup
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+All booking, authentication, and admin actions are demonstrations backed by local component state only.
