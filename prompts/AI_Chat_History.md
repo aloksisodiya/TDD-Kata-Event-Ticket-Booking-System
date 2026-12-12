@@ -129,3 +129,54 @@ fix this
 Added a shared validateEventId check in event.service.js and applied it to updateEvent, deleteEvent, and addSeats. Invalid IDs now return a 400 ApiError before any database operation.
 
 Verified: syntax check passed, and a targeted test confirmed all three operations reject invalid IDs without querying MongoDB.
+
+i think there is error in authMiddleware check it once
+
+6:51 pm
+I’ll compare the middleware with token creation and protected routes, then patch and run the smallest relevant check.
+
+
+
+
+
+
+
+
+The middleware had two concrete defects (startWith typo and a catch-path next call outside the catch); I’ve corrected both and am verifying syntax and missing-token behavior.
+
+Fixed auth.middleware.js:
+
+Replaced invalid startWith() usage with a valid Bearer token regex.
+Removed duplicate next(error) call in the catch block.
+Added fallback handling for unexpected errors.
+Verified syntax and missing/malformed token behavior successfully.
+
+{
+"eventCode":"1",
+"name":"concert",
+"venue":"Radha raman hall",
+"category":"music",
+"date":"22-12-2026",
+"ticketPrice":"200",
+"seatsAvailable":"500"
+}
+testing with this data on the api localhost:5000/api/events/ on postman, using auth header got from admin login, then why am i getting 400 bad request
+
+Your request reaches the event validation, but the body has three validation mismatches in event.service.js:
+
+category: "music" isn’t allowed. The accepted values are concert, conference, sports, and theatre.
+date: "22-12-2026" isn’t reliably parsed as a date. Send it in ISO format.
+ticketPrice and seatsAvailable are strings in your JSON. The service expects numbers, not quoted values.
+
+{
+  "eventCode": "1",
+  "name": "concert",
+  "venue": "Radha raman hall",
+  "category": "concert",
+  "date": "2026-12-22",
+  "ticketPrice": 200,
+  "seatsAvailable": 500
+}
+
+The service checks category first, so your current body will likely return Invalid event category. The allowed categories are also defined in event.model.js.
+6:57 pm

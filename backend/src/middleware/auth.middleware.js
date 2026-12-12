@@ -1,4 +1,3 @@
-
 import jwt from 'jsonwebtoken';
 import User from '../models/user.model.js';
 import ApiError from '../utils/ApiError.js';
@@ -7,48 +6,44 @@ const authMiddleware = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
 
-        if (!authHeader) {
+        if (typeof authHeader !== 'string') {
             throw new ApiError(401, 'Authentication token missing');
         }
 
-        const [scheme, token, extra] = authHeader.trim().split(/\s+/);
+        const [, token] = authHeader.match(/^Bearer\s+(\S+)$/i) || [];
 
-        if (scheme.toLowerCase() !== 'bearer' || !token || extra) {
-            throw new ApiError(401, 'Invalid or missing authentication token');
+        if (!token) {
+            throw new ApiError(401, 'Authentication token missing');
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET, {
-            algorithms: ['HS256']
-        });
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
 
         const user = await User.findById(decoded.id);
 
-        if (!user) {
-            throw new ApiError(401, 'User not found');
+        if(!user){
+            throw new ApiError(401,'User not found');
         }
 
         req.user = {
-            id: user._id,
-            role: user.role,
+            id: user._id.toString(),
             email: user.email,
-            name: user.name
+            role: user.role
         };
 
         next();
-
-    } catch (error) {
-        if (error instanceof ApiError) {
+    } catch(error){
+        if(error instanceof ApiError){
             return next(error);
         }
 
-        if (
-            error.name === 'JsonWebTokenError' ||
-            error.name === 'TokenExpiredError'
-        ) {
-            return next(new ApiError(401, 'Invalid or expired token'));
+        if(error.name === "JsonWebTokenError" || error.name === 'TokenExpiredError'){
+            return next(new ApiError(401,'Invalid or expired token'));
         }
 
-        next(error);
+        return next(error);
     }
 };
 
