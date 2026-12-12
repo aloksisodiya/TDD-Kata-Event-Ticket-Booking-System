@@ -180,3 +180,275 @@ ticketPrice and seatsAvailable are strings in your JSON. The service expects num
 
 The service checks category first, so your current body will likely return Invalid event category. The allowed categories are also defined in event.model.js.
 6:57 pm
+
+------------------------ Frontend ---------------------------------
+# Build a Modern Event Ticket Booking Platform – Frontend UI Only
+
+Design and develop a visually stunning, modern, responsive Event Ticket Booking System using **React.js, HTML5, CSS3, and Tailwind CSS**.
+
+## 1. Overall Design Direction
+
+Create a premium event discovery and ticket-booking platform with a clean, modern, sophisticated aesthetic.
+
+Design inspiration:
+- Eventbrite – event discovery and categorization.
+- BookMyShow – event listings and ticket booking experience.
+- Modern SaaS dashboards – clean layouts, typography, cards, and navigation.
+ 
+Visual style:
+- Dark navy / near-black backgrounds with vibrant purple and electric violet accents.
+- White and subtle grey surfaces for readability.
+- Smooth rounded corners, subtle shadows, gradients, and glassmorphism where appropriate.
+- Modern typography using Inter, Plus Jakarta Sans, or Geist.
+- High-quality event imagery.
+- Smooth hover animations and transitions.
+- Consistent spacing and visual hierarchy.
+
+The application should look like a real production-ready startup product, not a basic college project.
+
+## 2. Application Layout
+
+Create a responsive SPA with the following pages and components.
+
+### A. Landing Page / Events Dashboard
+
+Create a beautiful event discovery homepage.
+
+**Navbar:**
+- Brand logo: "Evently"
+- Navigation: Explore, Categories, My Bookings.
+- Search icon / search bar.
+- Login and Sign Up buttons when logged out.
+- Profile avatar with dropdown when logged in.
+- Sticky navbar with subtle backdrop blur.
+
+**Hero Section:**
+- Large headline: "Discover experiences worth remembering."
+- Supporting text: "Find concerts, conferences, sports, and experiences happening around you."
+- Prominent search bar with placeholder "Search events, artists, venues..."
+- Location selector.
+- Large featured event banner with background image, event details, and Explore Events CTA.
+- Attractive gradient overlays.
+
+**Category Section:**
+Display horizontally arranged category cards:
+- Music & Concerts
+- Technology & Conferences
+- Sports
+- Theatre & Arts
+- Workshops
+- Entertainment
+
+Each category should have an icon or image and a hover effect.
+
+**Featured Events:**
+Create an attractive event card grid with:
+- Event poster/image.
+- Category badge.
+- Event name.
+- Date and time.
+- Venue and location.
+- Ticket price.
+- Availability indicator.
+- View Details button.
+- Book Tickets button.
+
+Use different event images and realistic placeholder data.
+
+**Upcoming Events:**
+- Section title: "Upcoming Events"
+- Search and filtering UI.
+- Filter by category, date, price range, and venue.
+- Sort by date and price.
+- Responsive 3-column desktop grid, 2-column tablet grid, and 1-column mobile grid.
+
+### B. Event Details Page
+
+Create an immersive event details page.
+
+Include:
+- Large event cover image.
+- Event name and category.
+- Event date and time.
+- Venue with location.
+- Ticket price.
+- Available seats.
+- Event description.
+- Organizer information.
+- Ticket booking panel on the right side.
+- Number of tickets selector with + and - controls.
+- Total price display.
+- Book Now button.
+
+Make the booking panel sticky on desktop and naturally positioned on mobile.
+
+### C. Authentication Pages
+
+Create visually appealing login and registration pages.
+
+**Login:**
+- Email input.
+- Password input.
+- Remember me checkbox.
+- Forgot password link.
+- Login button.
+- Link to registration page.
+
+**Registration:**
+- Full name.
+- Email.
+- Password.
+- Confirm password.
+- Register button.
+- Link to login page.
+
+Use a split-screen layout with an attractive event image or illustration on one side and the form on the other.
+
+### D. My Bookings Page
+
+Create a user dashboard for managing bookings.
+
+Include:
+- Welcome message.
+- User profile information.
+- Statistics cards:
+  - Total Bookings
+  - Confirmed Bookings
+  - Cancelled Bookings
+- Booking history displayed as attractive cards or a table.
+
+Each booking should display:
+- Event image.
+- Event name.
+- Booking ID.
+- Event date.
+- Number of tickets.
+- Total amount.
+- Booking date.
+- Status badge (Confirmed / Cancelled).
+- View Details button.
+- Cancel Booking button for eligible bookings.
+
+Use different visual treatments for confirmed and cancelled bookings.
+
+### E. Admin Dashboard
+
+Create a separate admin interface with a professional SaaS dashboard design.
+
+**Sidebar navigation:**
+- Overview
+- Manage Events
+- Add New Event
+- Bookings
+- Logout
+
+**Overview:**
+- Total Events.
+- Total Bookings.
+- Total Tickets Sold.
+- Revenue.
+- Recent bookings table.
+- Upcoming events section.
+- Charts for bookings and revenue using mock data.
+
+**Manage Events:**
+- Event table with poster, event code, name, category, date, price, and available seats.
+- Edit button.
+- Delete button.
+- Add Seats button.
+- Add New Event CTA.
+
+**Add / Edit Event Form:**
+- Event name.
+- Event code.
+- Category dropdown.
+- Venue.
+- Event date.
+- Event time.
+- Ticket price.
+- Available seats.
+- Event description.
+- Event poster upload UI.
+- Save Event and Cancel buttons.
+
+**Add Seats:**
+- Modal dialog.
+- Display current available seats.
+- Number of additional seats input.
+- Confirm button.
+
+## 3. Reusable Components
+
+Build reusable React components for:
+- Navbar
+- Footer
+- EventCard
+- CategoryCard
+- SearchBar
+- FilterPanel
+- BookingCard
+- BookingStatusBadge
+- TicketSelector
+- Modal
+- FormInput
+- Button
+- AdminSidebar
+- DashboardStatCard
+- DataTable
+
+Maintain a consistent design system throughout the application.
+
+## 4. Technical Requirements
+
+- React.js with functional components.
+- Tailwind CSS for styling.
+- React Router for navigation.
+- Lucide React for icons.
+- Use reusable components and clean folder architecture.
+- Use mock/static JSON data for events and bookings.
+- Use local component state only for UI interactions.
+- Ensure responsive layouts for mobile, tablet, and desktop.
+- Add loading skeletons and empty states where appropriate.
+- Include toast-style visual feedback for UI demonstrations.
+- Add smooth transitions and interactive hover states.
+
+## 5. Important Scope Restrictions
+
+**I ONLY WANT THE FRONTEND UI AT THIS STAGE.**
+
+Do not implement:
+- Backend APIs.
+- Database connections.
+- JWT authentication.
+- Actual user registration or login.
+- Real ticket booking logic.
+- Real payment integration.
+- Actual admin authorization.
+
+All data should be mock/static data.
+
+Buttons, forms, dropdowns, tabs, modals, filters, and navigation should have basic frontend-only interactions wherever practical.
+
+Keep the code modular so I can independently integrate backend APIs and implement all business logic later.
+
+## 6. Final Quality Expectations
+
+The final application should:
+- Look like a premium commercial event booking platform.
+- Have a consistent design language across all pages.
+- Use realistic event posters and attractive imagery.
+- Have excellent typography and spacing.
+- Be fully responsive.
+- Avoid generic template-like designs.
+- Avoid excessive gradients and unnecessary animations.
+- Have polished empty states, loading states, and hover interactions.
+
+Prioritize visual quality, usability, component reusability, and maintainable frontend architecture.
+
+Implemented the frontend-only Evently platform with responsive discovery, event details, login/register, bookings, and admin screens. All interactions use mock data—there are no backend or payment calls.
+
+The code is organized under components/, pages/, api/, and db/. Tailwind is wired into Vite, and setup details are in README.md.
+
+Verified: npm run lint and npm run build pass. Browser checks covered event filtering, ticket selection, admin seat updates, and mobile layout.
+
+The package manifest/lockfile and prompt edits were already modified before I started; I left them unchanged.
