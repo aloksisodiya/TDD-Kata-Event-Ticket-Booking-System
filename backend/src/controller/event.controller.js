@@ -1,4 +1,4 @@
-import { createEvent, getAllEvents, searchEvents, updateEvent, deleteEvent, addSeats} from '../services/event.service.js';
+import { createEvent, getAllEvents, getAdminEvents, getEventById, searchEvents, updateEvent, deleteEvent, addSeats} from '../services/event.service.js';
 
 // CREATE EVENT (ADMIN)
 export const create = async (req, res, next) => {
@@ -28,6 +28,34 @@ export const getAll = async (req, res, next) => {
             data: result
         });
 
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getById = async (req, res, next) => {
+    try {
+        const event = await getEventById(req.params.id);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Event fetched successfully',
+            data: event
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getAllForAdmin = async (req, res, next) => {
+    try {
+        const result = await getAdminEvents(req.query);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Admin events fetched successfully',
+            data: result
+        });
     } catch (error) {
         next(error);
     }

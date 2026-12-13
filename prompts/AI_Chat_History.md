@@ -452,3 +452,78 @@ The code is organized under components/, pages/, api/, and db/. Tailwind is wire
 Verified: npm run lint and npm run build pass. Browser checks covered event filtering, ticket selection, admin seat updates, and mobile layout.
 
 The package manifest/lockfile and prompt edits were already modified before I started; I left them unchanged.
+
+can you guide me how to integrate the backend api's with frontend
+
+3:26 pm
+
+
+
+I’ll map the backend’s actual routes and response shapes, then outline how to swap the frontend mock layer for HTTP calls without changing the UI components.
+
+Yes. A clean way to connect it is to keep the UI calling the existing mock API functions, then replace those functions with fetch calls. Most pages already use that boundary in mockApi.js.
+
+1. Start both apps
+Use two terminals:
+Set-Location .\backend
+npm run dev
+Set-Location .\frontend
+npm run dev
+
+The backend mounts its routes under /api in index.js, so confirm its .env sets PORT=5000 and the database and JWT settings are configured.
+
+2. Enable CORS
+The backend has the cors package, but index.js doesn’t currently enable it. Add CORS middleware before app.use('/api', routes):
+
+import cors from 'cors';
+
+// After creating app:
+app.use(cors({ origin: 'http://localhost:5173' }));
+app.use(express.json());
+
+Without this, browser requests from Vite to the backend may be blocked even when the API works in Postman.
+
+3. Add a shared frontend request helper
+Create something like src/api/http.js. It should read import.meta.env.VITE_API_BASE_URL, send JSON, attach the Bearer token when present, and throw an error using the backend’s message when a response isn’t successful. Set this in frontend/.env.local:
+
+VITE_API_BASE_URL=http://localhost:5000/api
+
+Restart Vite after changing the environment file. Don’t put JWT_SECRET or other backend secrets in a VITE_ variable.
+
+4. Replace the mock functions with real endpoints
+The backend routes are mounted in routes.js.
+
+Frontend action	Backend endpoint
+List upcoming events	GET /events?limit=100
+Search/filter events	GET /events/search?...
+
+Restart Vite after changing the environment file. Don’t put JWT_SECRET or other backend secrets in a VITE_ variable.
+
+4. Replace the mock functions with real endpoints
+The backend routes are mounted in routes.js.
+
+Frontend action	Backend endpoint
+List upcoming events	GET /events?limit=100
+Search/filter events	GET /events/search?...
+Register / log in	POST /auth/register, POST /auth/login
+Get current user	GET /auth/me — Bearer token required
+List my bookings	GET /bookings/me — Bearer token required
+Book tickets	POST /events/:id/book with { "tickets": 2 }
+Cancel booking	POST /bookings/:id/cancel
+Create/update/delete event	POST /events, PUT /events/:id, DELETE /events/:id — admin token required
+Add seats	POST /events/:id/add-seats with { "seats": 20 } — admin token required
+For example, getEvents() should read response.data.events, because the backend returns events inside a paginated data object—not as a bare array. Booking and event response envelopes are defined in the controllers, such as event.controller.js and booking.controller.js.
+
+5. Add a small data-mapping layer
+The UI mock data and backend documents don’t quite match:
+
+Backend events use MongoDB _id; the UI uses id.
+Backend categories are concert, conference, sports, and theatre; UI labels include Music & concerts, Technology, Workshops, and Nightlife.
+The backend event model doesn’t currently include the UI’s image, description, host, or city fields.
+Bookings from the API have a populated event, totalPrice, bookingDate, and lowercase status; the UI expects flattened display fields.
+Map API responses to the UI shape in mockApi.js, or extend the backend model/API for fields you want to persist. The backend category validation is in event.service.js.
+
+6. Connect authentication and the remaining screens
+Have login/register call the auth endpoints, then keep the returned token and user in shared app state (for example, an Auth Context). Send Authorization: Bearer <token> for protected calls. Then update the booking buttons in EventDetailsPage.jsx and the list in BookingsPage.jsx to use those endpoints.
+
+The admin UI’s summary metrics and admin-wide bookings currently have no matching backend endpoints, so those need new backend routes—or can remain mock data for now. I recommend integrating public event browsing and login first, then personal bookings, then admin features.

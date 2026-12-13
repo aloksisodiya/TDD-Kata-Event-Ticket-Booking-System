@@ -1,27 +1,45 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Ticket } from 'lucide-react'
-import { Button, FormInput } from '../components/index.jsx'
+import Button from '../components/Button.jsx'
+import FormInput from '../components/FormInput.jsx'
+import { useAuth } from '../context/useAuth.js'
 
-export default function AuthPage({ onLogin }) {
-  const isRegister = useLocation().pathname === '/register'
+export default function AuthPage() {
+  const location = useLocation()
+  const isRegister = location.pathname === '/register'
   const navigate = useNavigate()
+  const { login, register } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [notice, setNotice] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     if (isRegister && form.get('password') !== form.get('confirmPassword')) {
       setNotice('Those passwords don’t match. Give it another try.')
       return
     }
-    if (isRegister) {
-      setNotice('Your preview account is ready. Welcome to Evently!')
-      return
+
+    setSubmitting(true)
+    setNotice('')
+    try {
+      const credentials = { email: form.get('email'), password: form.get('password') }
+      let authenticatedUser
+      if (isRegister) {
+        authenticatedUser = await register({ ...credentials, name: form.get('name') })
+      } else {
+        authenticatedUser = await login(credentials, form.get('remember') === 'on')
+      }
+      const defaultDestination = authenticatedUser.role === 'admin' ? '/admin' : '/bookings'
+      const destination = location.state?.from?.pathname || defaultDestination
+      navigate(destination, { replace: true })
+    } catch (error) {
+      setNotice(error.message)
+    } finally {
+      setSubmitting(false)
     }
-    onLogin()
-    navigate('/bookings')
   }
 
   return (
@@ -43,12 +61,12 @@ export default function AuthPage({ onLogin }) {
             {isRegister && <FormInput label="Full name" name="name" autoComplete="name" placeholder="How should we call you?" required />}
             <FormInput label="Email address" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
             <label className="form-field password-field"><span>Password</span><div className="password-input-wrap"><input name="password" type={showPassword ? 'text' : 'password'} autoComplete={isRegister ? 'new-password' : 'current-password'} placeholder="At least 8 characters" minLength={8} required /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div></label>
-            {isRegister ? <FormInput label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Type it one more time" minLength={8} required /> : <div className="auth-options"><label className="checkbox-field"><input type="checkbox" /> Remember me</label><button type="button" className="text-button" onClick={() => setNotice('Password reset is a visual demo and is not connected to an email service.')}>Forgot password?</button></div>}
+            {isRegister ? <FormInput label="Confirm password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Type it one more time" minLength={8} required /> : <div className="auth-options"><label className="checkbox-field"><input type="checkbox" name="remember" /> Remember me</label><button type="button" className="text-button" onClick={() => setNotice('Password reset is not available yet.')}>Forgot password?</button></div>}
             {notice && <p className="form-notice" role="status">{notice}</p>}
-            <Button className="auth-submit">{isRegister ? 'Create my account' : 'Sign in'} <ArrowRight size={17} /></Button>
+            <Button className="auth-submit" disabled={submitting}>{submitting ? 'Please wait...' : isRegister ? 'Create my account' : 'Sign in'} {!submitting && <ArrowRight size={17} />}</Button>
           </form>
           <div className="auth-switch">{isRegister ? 'Already have a little Evently in your life?' : 'New around here?'} <Link to={isRegister ? '/login' : '/register'}>{isRegister ? 'Sign in' : 'Create an account'}</Link></div>
-          <p className="auth-demo-note">Frontend preview only · No real account or data is created.</p>
+          <p className="auth-demo-note">Your account is protected and managed securely.</p>
         </div>
       </section>
     </main>

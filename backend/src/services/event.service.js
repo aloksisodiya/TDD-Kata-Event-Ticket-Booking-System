@@ -16,6 +16,8 @@ const validCategories = [
     'theatre'
 ];
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // CREATE EVENT
 export const createEvent = async (eventData) => {
     const {
@@ -124,6 +126,41 @@ export const getAllEvents = async ({ page = 1, limit = 10 } = {}) => {
     };
 };
 
+export const getAdminEvents = async ({ page = 1, limit = 100 } = {}) => {
+    page = Math.max(1, Number(page) || 1);
+    limit = Math.min(100, Math.max(1, Number(limit) || 100));
+
+    const [events, total] = await Promise.all([
+        Event.find()
+            .sort({ date: 1 })
+            .skip((page - 1) * limit)
+            .limit(limit),
+        Event.countDocuments()
+    ]);
+
+    return {
+        events,
+        pagination: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit)
+        }
+    };
+};
+
+export const getEventById = async (eventId) => {
+    validateEventId(eventId);
+
+    const event = await Event.findById(eventId);
+
+    if (!event) {
+        throw new ApiError(404, 'Event not found');
+    }
+
+    return event;
+};
+
 
 // SEARCH EVENTS
 export const searchEvents = async (filters) => {
@@ -150,16 +187,17 @@ export const searchEvents = async (filters) => {
 
     // Search by event name
     if (name) {
-        query.name = {
-            $regex: name.trim(),
-            $options: 'i'
-        };
+        const searchTerm = escapeRegex(name.trim());
+        query.$or = [
+            { name: { $regex: searchTerm, $options: 'i' } },
+            { venue: { $regex: searchTerm, $options: 'i' } }
+        ];
     }
 
     // Search by venue
     if (venue) {
         query.venue = {
-            $regex: venue.trim(),
+            $regex: escapeRegex(venue.trim()),
             $options: 'i'
         };
     }

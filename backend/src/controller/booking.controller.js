@@ -1,4 +1,4 @@
-import {bookTickets, getMyBookings, cancelBooking} from "../services/booking.service.js";
+import {bookTickets, getMyBookings, getAllBookings, cancelBooking} from "../services/booking.service.js";
 
 export const book = async (req, res, next) => {
   try {
@@ -25,6 +25,20 @@ export const getMyBookingsList = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: "Bookings fetched successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getAllBookingsList = async (req, res, next) => {
+  try {
+    const result = await getAllBookings(req.query);
+
+    return res.status(200).json({
+      success: true,
+      message: "All bookings fetched successfully",
       data: result,
     });
   } catch (error) {

@@ -7,6 +7,8 @@ import { book } from "../controller/booking.controller.js";
 import {
   create,
   getAll,
+  getAllForAdmin,
+  getById,
   search,
   update,
   remove,
@@ -18,6 +20,8 @@ const router = express.Router();
 // Public routes
 router.get("/", getAll);
 router.get("/search", search);
+router.get("/admin", authMiddleware, adminMiddleware, getAllForAdmin);
+router.get("/:id", getById);
 
 // Admin routes
 router.post("/", authMiddleware, adminMiddleware, create);

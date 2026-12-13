@@ -123,6 +123,31 @@ export const getMyBookings = async (userId, { page = 1, limit = 10 } = {}) => {
     };
 };
 
+export const getAllBookings = async ({ page = 1, limit = 100 } = {}) => {
+    page = Math.max(1, Number(page) || 1);
+    limit = Math.min(100, Math.max(1, Number(limit) || 100));
+
+    const [bookings, total] = await Promise.all([
+        Booking.find()
+            .populate('event', 'eventCode name venue category date ticketPrice')
+            .populate('user', 'name email')
+            .sort({ bookingDate: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit),
+        Booking.countDocuments()
+    ]);
+
+    return {
+        bookings,
+        pagination: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit)
+        }
+    };
+};
+
 
 // CANCEL BOOKING
 export const cancelBooking = async (bookingId, userId) => {
